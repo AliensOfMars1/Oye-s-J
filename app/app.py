@@ -376,8 +376,9 @@ def get_products():
     
     # Get filter parameters
     category = request.args.get('category')
-    scent_type = request.args.get('scent_type')
+    product_type = request.args.get('product_type')  # Changed from scent_type
     gender = request.args.get('gender')
+    material = request.args.get('material')  # Added material
     min_price = request.args.get('min_price')
     max_price = request.args.get('max_price')
     search = request.args.get('search')
@@ -393,12 +394,15 @@ def get_products():
     if category and category != 'all':
         query += ' AND c.name = ?'
         params.append(category)
-    if scent_type and scent_type != 'all':
-        query += ' AND p.scent_type = ?'
-        params.append(scent_type)
+    if product_type and product_type != 'all':
+        query += ' AND (p.product_type = ? OR p.scent_type = ?)'  # Support both
+        params.extend([product_type, product_type])
     if gender and gender != 'all':
         query += ' AND p.gender = ?'
         params.append(gender)
+    if material and material != 'all':
+        query += ' AND p.material = ?'
+        params.append(material)
     if min_price:
         query += ' AND p.price >= ?'
         params.append(float(min_price))
@@ -1155,6 +1159,7 @@ def admin_login():
 @app.route('/api/admin/logout', methods=['POST'])
 def admin_logout():
     session.pop('admin_logged_in', None)
+    session.clear()  # Clear all session data
     return jsonify({'message': 'Logout successful'})
 
 @app.route('/api/admin/check-auth')

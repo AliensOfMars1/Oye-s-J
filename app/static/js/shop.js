@@ -5,8 +5,9 @@ class ShopManager {
         this.filteredProducts = [];
         this.filters = {
             category: 'all',
-            scent_type: 'all',
+            product_type: 'all',
             gender: 'all',
+            material: 'all',
             min_price: 0,
             max_price: 1000,
             search: ''
@@ -42,9 +43,12 @@ class ShopManager {
         try {
             const response = await fetch('/api/categories');
             const categories = await response.json();
+            console.log('Loaded categories:', categories); // Debug log
             this.renderCategoryFilters(categories);
         } catch (error) {
             console.error('Error loading categories:', error);
+            // Fallback: Use default categories
+            this.renderCategoryFilters([]);
         }
     }
 
@@ -70,11 +74,20 @@ class ShopManager {
             });
         });
 
-        // Scent type filter
-        const scentFilter = document.getElementById('scent-filter');
-        if (scentFilter) {
-            scentFilter.addEventListener('change', (e) => {
-                this.filters.scent_type = e.target.value;
+        // Product Type filter - FIXED: using correct ID
+        const productTypeFilter = document.getElementById('product-type-filter');
+        if (productTypeFilter) {
+            productTypeFilter.addEventListener('change', (e) => {
+                this.filters.product_type = e.target.value;
+                this.applyFilters();
+            });
+        }
+
+        // Material filter
+        const materialFilter = document.getElementById('material-filter');
+        if (materialFilter) {
+            materialFilter.addEventListener('change', (e) => {
+                this.filters.material = e.target.value;
                 this.applyFilters();
             });
         }
@@ -134,8 +147,16 @@ class ShopManager {
                 return false;
             }
 
-            // Scent type filter
-            if (this.filters.scent_type !== 'all' && product.scent_type !== this.filters.scent_type) {
+            // Product Type filter - check both product_type and scent_type for compatibility
+            if (this.filters.product_type !== 'all') {
+                const productType = product.product_type || product.scent_type || '';
+                if (productType.toLowerCase() !== this.filters.product_type) {
+                    return false;
+                }
+            }
+
+            // Material filter
+            if (this.filters.material !== 'all' && product.material !== this.filters.material) {
                 return false;
             }
 
@@ -147,7 +168,7 @@ class ShopManager {
             // Search filter
             if (this.filters.search) {
                 const searchTerm = this.filters.search.toLowerCase();
-                const searchableText = `${product.name} ${product.brand} ${product.description}`.toLowerCase();
+                const searchableText = `${product.name} ${product.brand} ${product.description || ''}`.toLowerCase();
                 if (!searchableText.includes(searchTerm)) {
                     return false;
                 }
@@ -165,8 +186,9 @@ class ShopManager {
         // Reset filter values
         this.filters = {
             category: 'all',
-            scent_type: 'all',
+            product_type: 'all',
             gender: 'all',
+            material: 'all',
             min_price: 0,
             max_price: 1000,
             search: ''
@@ -180,8 +202,11 @@ class ShopManager {
         genderFilters.forEach(filter => filter.classList.remove('active'));
         if (genderFilters[0]) genderFilters[0].classList.add('active');
 
-        const scentFilter = document.getElementById('scent-filter');
-        if (scentFilter) scentFilter.value = 'all';
+        const productTypeFilter = document.getElementById('product-type-filter');
+        if (productTypeFilter) productTypeFilter.value = 'all';
+
+        const materialFilter = document.getElementById('material-filter');
+        if (materialFilter) materialFilter.value = 'all';
 
         const priceRange = document.getElementById('price-range');
         const priceMax = document.getElementById('price-max');
@@ -215,7 +240,6 @@ class ShopManager {
                 break;
             case 'featured':
             default:
-                // Default sorting - you might want to implement featured logic
                 this.filteredProducts.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
                 break;
         }
@@ -238,9 +262,43 @@ class ShopManager {
     }
 
     getProductHTML(product) {
+        // Determine product type badge/icon
+        const productTypeIcons = {
+            'ring': 'fa-gem',
+            'necklace': 'fa-circle',
+            'bracelet': 'fa-link',
+            'earrings': 'fa-star',
+            'lipgloss': 'fa-tint',
+            'lipstick': 'fa-paint-brush',
+            'eyeshadow': 'fa-eye',
+            'foundation': 'fa-droplet',
+            'face cream': 'fa-smile',
+            'body lotion': 'fa-hand-sparkles',
+            'perfume oil': 'fa-oil-can',
+            'jewelry set': 'fa-crown',
+            'jewelry': 'fa-gem',
+            'beauty': 'fa-palette'
+        };
+        
+        // Use product_type or fallback to scent_type for compatibility
+        const productType = product.product_type || product.scent_type || '';
+        const iconClass = productTypeIcons[productType.toLowerCase()] || 'fa-gem';
+
+        // Material badge color
+        const materialColors = {
+            'gold': '#FFD700',
+            'silver': '#C0C0C0',
+            'platinum': '#E5E4E2',
+            'rose gold': '#E8B4B8',
+            'sterling silver': '#A8A9AD',
+            'gold plated': '#D4AF37'
+        };
+        const materialColor = materialColors[product.material?.toLowerCase()] || '#666';
+
         return `
             <div class="product-card" data-product-id="${product.id}">
                 ${product.stock_quantity === 0 ? '<div class="product-badge">Out of Stock</div>' : ''}
+                ${product.material ? `<div class="product-material-badge" style="background: ${materialColor};">${product.material}</div>` : ''}
                 <div class="product-image">
                     <img src="${product.image_url || '/static/assets/img/placeholder.jpg'}" 
                          alt="${product.name}" 
@@ -261,7 +319,7 @@ class ShopManager {
                     <p class="product-brand">${product.brand}</p>
                     <p class="product-price">GH₵${product.price}</p>
                     <div class="product-meta">
-                        ${product.scent_type ? `<span class="scent-type">${product.scent_type}</span>` : ''}
+                        ${productType ? `<span class="product-type"><i class="fas ${iconClass}"></i> ${productType}</span>` : ''}
                         ${product.gender ? `<span class="gender">${product.gender}</span>` : ''}
                     </div>
                     <button class="add-to-cart-btn" 
@@ -278,7 +336,7 @@ class ShopManager {
         return `
             <div class="no-results">
                 <i class="fas fa-search"></i>
-                <h3>No fragrances found</h3>
+                <h3>No products found</h3>
                 <p>Try adjusting your filters or search terms</p>
                 <button class="btn btn-primary" onclick="shopManager.clearFilters()">Clear All Filters</button>
             </div>
@@ -287,21 +345,51 @@ class ShopManager {
 
     renderCategoryFilters(categories) {
         const categoryFilter = document.getElementById('category-filter');
-        const scentFilter = document.getElementById('scent-filter');
+        const productTypeFilter = document.getElementById('product-type-filter');
+
+        // Jewelry & Beauty Categories (fallback if API doesn't return categories)
+        const defaultCategories = [
+            { name: 'Jewelry' },
+            { name: 'Beauty' },
+            { name: 'Rings' },
+            { name: 'Necklaces' },
+            { name: 'Bracelets' },
+            { name: 'Earrings' },
+            { name: 'Lipgloss' },
+            { name: 'Lipstick' },
+            { name: 'Eyeshadow' },
+            { name: 'Foundation' }
+        ];
+
+        const categoriesToUse = categories && categories.length > 0 ? categories : defaultCategories;
+        console.log('Categories to render:', categoriesToUse); // Debug log
 
         if (categoryFilter) {
             categoryFilter.innerHTML = `
                 <option value="all">All Categories</option>
-                ${categories.map(cat => `<option value="${cat.name}">${cat.name}</option>`).join('')}
+                ${categoriesToUse.map(cat => `<option value="${cat.name}">${cat.name}</option>`).join('')}
             `;
         }
 
-        if (scentFilter) {
-            // You might want to get scent types from your products or define them
-            const scentTypes = ['Woody', 'Floral', 'Citrus', 'Oriental', 'Fresh', 'Spicy'];
-            scentFilter.innerHTML = `
-                <option value="all">All Scents</option>
-                ${scentTypes.map(scent => `<option value="${scent}">${scent}</option>`).join('')}
+        if (productTypeFilter) {
+            // Jewelry & Beauty product types
+            const productTypes = [
+                'Rings',
+                'Necklaces', 
+                'Bracelets',
+                'Earrings',
+                'Lipgloss',
+                'Lipstick',
+                'Eyeshadow',
+                'Foundation',
+                'Face Cream',
+                'Body Lotion',
+                'Perfume Oil',
+                'Jewelry Set'
+            ];
+            productTypeFilter.innerHTML = `
+                <option value="all">All Product Types</option>
+                ${productTypes.map(type => `<option value="${type.toLowerCase()}">${type}</option>`).join('')}
             `;
         }
     }
@@ -333,7 +421,6 @@ class ShopManager {
                 window.app.updateCartCount();
                 this.showAlert('Product added to cart!', 'success');
                 
-                // Update user dashboard if open
                 if (window.userDashboard) {
                     window.userDashboard.loadCart();
                 }
@@ -379,7 +466,6 @@ class ShopManager {
                 this.updateWishlistButton(productId, !isInWishlist);
                 window.app.updateWishlistCount();
                 
-                // Update user dashboard if open
                 if (window.userDashboard) {
                     window.userDashboard.loadWishlist();
                 }
@@ -406,8 +492,6 @@ class ShopManager {
 
     // Wishlist Management
     isInWishlist(productId) {
-        // This would typically check against a stored wishlist array
-        // For now, we'll check the button state
         const wishlistBtn = document.querySelector(`.wishlist-btn[onclick="shopManager.toggleWishlist(${productId})"]`);
         return wishlistBtn ? wishlistBtn.classList.contains('active') : false;
     }
@@ -469,6 +553,22 @@ class ShopManager {
 
     // Modal Methods
     showQuickViewModal(product) {
+        // Determine product type icon
+        const productTypeIcons = {
+            'ring': 'fa-gem',
+            'necklace': 'fa-circle',
+            'bracelet': 'fa-link',
+            'earrings': 'fa-star',
+            'lipgloss': 'fa-tint',
+            'lipstick': 'fa-paint-brush',
+            'eyeshadow': 'fa-eye',
+            'foundation': 'fa-droplet',
+            'jewelry': 'fa-gem',
+            'beauty': 'fa-palette'
+        };
+        const productType = product.product_type || product.scent_type || '';
+        const iconClass = productTypeIcons[productType.toLowerCase()] || 'fa-gem';
+
         const modalHTML = `
             <div id="quick-view-modal" class="modal">
                 <div class="modal-content quick-view-modal">
@@ -492,10 +592,10 @@ class ShopManager {
                                         <span class="meta-value">${product.category_name}</span>
                                     </div>
                                 ` : ''}
-                                ${product.scent_type ? `
+                                ${productType ? `
                                     <div class="meta-item">
-                                        <span class="meta-label">Scent Type</span>
-                                        <span class="meta-value">${product.scent_type}</span>
+                                        <span class="meta-label">Product Type</span>
+                                        <span class="meta-value"><i class="fas ${iconClass}"></i> ${productType}</span>
                                     </div>
                                 ` : ''}
                                 ${product.gender ? `
@@ -504,10 +604,16 @@ class ShopManager {
                                         <span class="meta-value">${product.gender}</span>
                                     </div>
                                 ` : ''}
-                                ${product.mood ? `
+                                ${product.material ? `
                                     <div class="meta-item">
-                                        <span class="meta-label">Mood</span>
-                                        <span class="meta-value">${product.mood}</span>
+                                        <span class="meta-label">Material</span>
+                                        <span class="meta-value">${product.material}</span>
+                                    </div>
+                                ` : ''}
+                                ${product.colors ? `
+                                    <div class="meta-item">
+                                        <span class="meta-label">Colors</span>
+                                        <span class="meta-value">${product.colors}</span>
                                     </div>
                                 ` : ''}
                             </div>
@@ -566,7 +672,7 @@ class ShopManager {
         const quantityDisplay = document.getElementById('quick-view-quantity');
         if (quantityDisplay) {
             let quantity = parseInt(quantityDisplay.textContent) + change;
-            quantity = Math.max(1, quantity); // Minimum quantity is 1
+            quantity = Math.max(1, quantity);
             quantityDisplay.textContent = quantity;
         }
     }
@@ -595,7 +701,6 @@ class ShopManager {
                 window.app.updateCartCount();
                 this.showAlert('Product added to cart!', 'success');
                 
-                // Close quick view modal
                 const modal = document.getElementById('quick-view-modal');
                 if (modal) {
                     modal.remove();

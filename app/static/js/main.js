@@ -48,13 +48,12 @@ class HTLuxeScents {
         });
     }
 
-
     // Authentication Methods
     async checkAuth() {
         const sessionToken = localStorage.getItem('sessionToken');
-            if (sessionToken) {
-                try {
-                    // Make actual API call to verify the session
+        if (sessionToken) {
+            try {
+                // Make actual API call to verify the session
                 const response = await fetch('/api/auth/me', {
                     headers: {
                         'Authorization': sessionToken
@@ -86,16 +85,38 @@ class HTLuxeScents {
         const accountText = document.getElementById('account-text');
         const accountMenu = document.querySelector('.account-menu');
         
+        // Helper function to truncate email
+        const truncateEmail = (email) => {
+            if (!email) return 'No email';
+            
+            // Check if email is longer than 25 characters
+            if (email.length <= 25) return email;
+            
+            const [localPart, domain] = email.split('@');
+            if (!domain) return email;
+            
+            // Truncate the local part and add '...' in the middle
+            // Keeps first 5 and last 3 characters of local part
+            const truncatedLocal = localPart.length > 10 
+                ? localPart.substring(0, 5) + '...' + localPart.substring(localPart.length - 3)
+                : localPart;
+            
+            return `${truncatedLocal}@${domain}`;
+        };
+        
         if (this.currentUser) {
             if (accountText) {
-                accountText.textContent = `Hi, ${this.currentUser.fullName.split(' ')[0]}`;
+                // Safely get first name, handle potential undefined
+                const firstName = this.currentUser.fullName ? this.currentUser.fullName.split(' ')[0] : 'User';
+                accountText.textContent = `Hi, ${firstName}`;
             }
             
             if (accountMenu) {
+                const truncatedEmail = truncateEmail(this.currentUser.email);
                 accountMenu.innerHTML = `
                     <div class="account-menu-header" style="padding: 12px 20px; border-bottom: 1px solid var(--light-gray); margin-bottom: 8px;">
-                        <div style="font-weight: 600; color: var(--navy);">${this.currentUser.fullName}</div>
-                        <div style="font-size: 0.8rem; color: var(--charcoal);">${this.currentUser.email}</div>
+                        <div style="font-weight: 600; color: var(--navy);">${this.currentUser.fullName || 'User'}</div>
+                        <div style="font-size: 0.8rem; color: var(--charcoal);">${truncatedEmail}</div>
                     </div>
                     <a href="/user-interface.html" class="account-menu-item">
                         <i class="fas fa-user"></i>
@@ -186,19 +207,34 @@ class HTLuxeScents {
 
     // Mobile Menu Setup
     setupMobileMenu() {
-        const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-        const navMenu = document.querySelector('.nav-menu');
+        const hamburger = document.querySelector('.hamburger');
+        const mobileMenuOverlay = document.querySelector('.mobile-menu-overlay');
+        const closeMobileMenu = document.querySelector('.close-mobile-menu');
         
-        if (mobileMenuBtn && navMenu) {
-            mobileMenuBtn.addEventListener('click', (e) => {
+        if (hamburger && mobileMenuOverlay) {
+            hamburger.addEventListener('click', (e) => {
                 e.stopPropagation();
-                navMenu.classList.toggle('active');
+                hamburger.classList.toggle('active');
+                mobileMenuOverlay.classList.toggle('active');
+                document.body.style.overflow = mobileMenuOverlay.classList.contains('active') ? 'hidden' : '';
             });
-            
-            // Close mobile menu when clicking outside
-            document.addEventListener('click', (e) => {
-                if (!e.target.closest('.nav-menu') && !e.target.closest('.mobile-menu-btn')) {
-                    navMenu.classList.remove('active');
+        }
+        
+        if (closeMobileMenu && mobileMenuOverlay) {
+            closeMobileMenu.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                mobileMenuOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            });
+        }
+        
+        // Close mobile menu when clicking outside
+        if (mobileMenuOverlay) {
+            mobileMenuOverlay.addEventListener('click', (e) => {
+                if (e.target === mobileMenuOverlay) {
+                    if (hamburger) hamburger.classList.remove('active');
+                    mobileMenuOverlay.classList.remove('active');
+                    document.body.style.overflow = '';
                 }
             });
         }
@@ -384,7 +420,7 @@ class HTLuxeScents {
     }
 
     // Authentication Methods
-   async login(email, password) {
+    async login(email, password) {
         try {
             const response = await fetch('/api/auth/login', {
                 method: 'POST',
@@ -482,9 +518,14 @@ class HTLuxeScents {
         }
 
         localStorage.removeItem('sessionToken');
+        localStorage.removeItem('userData');
         this.currentUser = null;
         this.updateAuthUI();
         this.showAlert('Logged out successfully', 'success');
+        
+        // Update cart and wishlist counts
+        this.updateCartCount();
+        this.updateWishlistCount();
         
         if (window.location.pathname.includes('user-interface.html')) {
             setTimeout(() => {
@@ -629,14 +670,16 @@ class HTLuxeScents {
                 const passwordInput = document.getElementById(targetId);
                 const icon = button.querySelector('i');
                 
-                if (passwordInput.type === 'password') {
-                    passwordInput.type = 'text';
-                    icon.classList.remove('fa-eye');
-                    icon.classList.add('fa-eye-slash');
-                } else {
-                    passwordInput.type = 'password';
-                    icon.classList.remove('fa-eye-slash');
-                    icon.classList.add('fa-eye');
+                if (passwordInput) {
+                    if (passwordInput.type === 'password') {
+                        passwordInput.type = 'text';
+                        icon.classList.remove('fa-eye');
+                        icon.classList.add('fa-eye-slash');
+                    } else {
+                        passwordInput.type = 'password';
+                        icon.classList.remove('fa-eye-slash');
+                        icon.classList.add('fa-eye');
+                    }
                 }
             }
         });
@@ -682,6 +725,15 @@ class HTLuxeScents {
                     console.error('Contact form error:', error);
                     this.showAlert('Error sending message', 'error');
                 }
+            });
+        }
+
+        // Forgot password link
+        const forgotPasswordLink = document.getElementById('forgot-password-link');
+        if (forgotPasswordLink) {
+            forgotPasswordLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.showAlert('Please contact support to reset your password', 'info');
             });
         }
     }

@@ -3,38 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shop Fragrances | H&T Luxe Scents</title>
+    <title>OYE'S jewels | Ahwenepa Nkasa</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/shop.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-    <!-- Sticky Banner 
-    <div class="sticky-banner">
-        <div class="banner-container">
-            <span class="banner-text">✨ Free Shipping on Orders Over GH₵2000 | Limited Time Offer</span>
-            <a href="tel:+233591373371" class="call-now-btn">
-                <i class="fas fa-phone"></i> Call Now: +233 591 373 371
-            </a>
-        </div>
-    </div> -->
-    <!-- Christmas Sticky Banner 
+    <!-- Sticky Banner -->
     <div class="sticky-banner">
         <div class="banner-container">
             <div class="banner-left">
-                <span class="christmas-text">
-                    <i class="fas fa-gift"></i>
-                    CHRISTMAS SALES
+                <span class="banner-text">
+                    <i class="fas fa-gem"></i>
+                    ✨ Free Shipping on Orders Over GH₵2000 | Limited Time Offer
                 </span>
             </div>
             
             <div class="banner-middle">
                 <div class="text-container">
                     <div class="text-slider">
-                        <span class="slide coming-soon">COMING SOON...</span>
+                        <span class="slide coming-soon">Ahwenepa Nkasa ✨</span>
                         <span class="slide discount-offer">
-                            <span class="discount-badge">UP TO 50% OFF</span>
+                            <span class="discount-badge">UP TO 40% OFF</span>
                         </span>
                     </div>
                 </div>
@@ -47,7 +38,7 @@
                 </div>
             </div>
         </div>
-    </div> -->
+    </div>
 
     <!-- Navigation -->
     <nav class="navbar">
@@ -62,7 +53,8 @@
 
                 <!-- Logo -->
                 <div class="nav-logo">
-                    <h1>H&T Luxe Scents</h1>
+                    <h1>OYE'S <span class="logo-highlight">jewels</span></h1>
+                    <!-- <span class="logo-tagline">Ahwenepa Nkasa</span> -->
                 </div>
 
                 <!-- Navigation Menu -->
@@ -78,7 +70,7 @@
                 <div class="nav-actions">
                     <!-- Search Bar -->
                     <div class="search-container">
-                        <input type="text" class="search-input" placeholder="Search fragrances...">
+                        <input type="text" class="search-input" placeholder="Search jewelry & beauty...">
                         <button class="search-btn">
                             <i class="fas fa-search"></i>
                         </button>
@@ -130,25 +122,41 @@
                 <div class="mobile-menu-section">
                     <h4>Shop By Category</h4>
                     <div class="mobile-menu-links">
-                        <a href="{{ url_for('shop') }}?gender=men" class="mobile-menu-link">
-                            <i class="fas fa-mars"></i>
-                            For Him
+                        <a href="{{ url_for('shop') }}?category=Jewelry" class="mobile-menu-link">
+                            <i class="fas fa-gem"></i>
+                            Jewelry
                         </a>
-                        <a href="{{ url_for('shop') }}?gender=women" class="mobile-menu-link">
-                            <i class="fas fa-venus"></i>
-                            For Her
+                        <a href="{{ url_for('shop') }}?category=Beauty" class="mobile-menu-link">
+                            <i class="fas fa-palette"></i>
+                            Beauty
                         </a>
-                        <a href="{{ url_for('shop') }}?gender=unisex" class="mobile-menu-link">
-                            <i class="fas fa-venus-mars"></i>
-                            Unisex
+                        <a href="{{ url_for('shop') }}?category=Rings" class="mobile-menu-link">
+                            <i class="fas fa-ring"></i>
+                            Rings
                         </a>
-                        <a href="{{ url_for('shop') }}?category=Luxury Collection" class="mobile-menu-link">
-                            <i class="fas fa-crown"></i>
-                            Luxury Brands
+                        <a href="{{ url_for('shop') }}?category=Necklaces" class="mobile-menu-link">
+                            <i class="fas fa-circle"></i>
+                            Necklaces
                         </a>
-                        <a href="#gifts" class="mobile-menu-link">
-                            <i class="fas fa-gift"></i>
-                            Gift Sets
+                        <a href="{{ url_for('shop') }}?category=Bracelets" class="mobile-menu-link">
+                            <i class="fas fa-link"></i>
+                            Bracelets
+                        </a>
+                        <a href="{{ url_for('shop') }}?category=Earrings" class="mobile-menu-link">
+                            <i class="fas fa-star"></i>
+                            Earrings
+                        </a>
+                        <a href="{{ url_for('shop') }}?category=Lipgloss" class="mobile-menu-link">
+                            <i class="fas fa-tint"></i>
+                            Lipgloss
+                        </a>
+                        <a href="{{ url_for('shop') }}?category=Lipstick" class="mobile-menu-link">
+                            <i class="fas fa-paint-brush"></i>
+                            Lipstick
+                        </a>
+                        <a href="{{ url_for('shop') }}?category=Eyeshadow" class="mobile-menu-link">
+                            <i class="fas fa-eye"></i>
+                            Eyeshadow
                         </a>
                         <a href="#new" class="mobile-menu-link new">
                             <i class="fas fa-star"></i>
@@ -168,6 +176,8 @@
                         <a href="#seasonal" class="mobile-menu-link">Seasonal Collection</a>
                         <a href="#limited" class="mobile-menu-link">Limited Edition</a>
                         <a href="#best" class="mobile-menu-link">Best Sellers</a>
+                        <a href="#gold" class="mobile-menu-link">Gold Collection</a>
+                        <a href="#silver" class="mobile-menu-link">Silver Collection</a>
                     </div>
                 </div>
 
@@ -189,10 +199,11 @@
     <section class="shop-header">
         <div class="container">
             <div class="shop-header-content">
-                <h1 class="shop-title">Premium Fragrances</h1>
-                <p class="shop-subtitle">Discover our exquisite collection of luxury scents</p>
+                <h1 class="shop-title">Ahwenepa Nkasa</h1>
+                <p class="shop-subtitle">Discover our premium collection of timeless pieces</p>
             </div>
         </div>
+
     </section>
 
     <!-- Shop Content -->
@@ -226,18 +237,29 @@
                             </div>
                         </div>
 
-                        <!-- Scent Type Filter -->
+                        <!-- Product Type Filter -->
                         <div class="filter-group">
-                            <h4>Scent Type</h4>
+                            <h4>Product Type</h4>
                             <div class="filter-options">
-                                <select id="scent-filter" class="filter-select">
-                                    <option value="all">All Scents</option>
-                                    <option value="Woody">Woody</option>
-                                    <option value="Floral">Floral</option>
-                                    <option value="Citrus">Citrus</option>
-                                    <option value="Oriental">Oriental</option>
-                                    <option value="Fresh">Fresh</option>
-                                    <option value="Spicy">Spicy</option>
+                                <select id="product-type-filter" class="filter-select">
+                                    <option value="all">All Types</option>
+                                    <!-- Options will be populated by JavaScript -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Material Filter -->
+                        <div class="filter-group">
+                            <h4>Material</h4>
+                            <div class="filter-options">
+                                <select id="material-filter" class="filter-select">
+                                    <option value="all">All Materials</option>
+                                    <option value="gold">Gold</option>
+                                    <option value="silver">Silver</option>
+                                    <option value="platinum">Platinum</option>
+                                    <option value="rose-gold">Rose Gold</option>
+                                    <option value="sterling-silver">Sterling Silver</option>
+                                    <option value="gold-plated">Gold Plated</option>
                                 </select>
                             </div>
                         </div>
@@ -283,14 +305,14 @@
                         <!-- Products will be loaded here by JavaScript -->
                         <div class="loading-state">
                             <i class="fas fa-spinner fa-spin"></i>
-                            <p>Loading fragrances...</p>
+                            <p>Loading products...</p>
                         </div>
                     </div>
 
                     <!-- No Results State -->
                     <div class="no-results" id="no-results" style="display: none;">
                         <i class="fas fa-search"></i>
-                        <h3>No fragrances found</h3>
+                        <h3>No products found</h3>
                         <p>Try adjusting your filters or search terms</p>
                         <button class="btn btn-primary" onclick="shopManager.clearFilters()">Clear All Filters</button>
                     </div>
@@ -304,8 +326,16 @@
         <div class="container">
             <div class="footer-content">
                 <div class="footer-section">
-                    <h3>H&T Luxe Scents</h3>
-                    <p>Elegance in every scent. Premium fragrances for the discerning individual.</p>
+                    <h3>OYE'S jewels</h3>
+                    <p class="footer-tagline">Ahwenepa Nkasa</p>
+                    <p>Elegance in every piece. Premium jewelry and beauty products for the discerning individual.</p>
+                    <div class="footer-social-icons">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-pinterest-p"></i></a>
+                        <a href="#"><i class="fab fa-tiktok"></i></a>
+                    </div>
                 </div>
                 <div class="footer-section">
                     <h4>Quick Links</h4>
@@ -318,26 +348,38 @@
                     </ul>
                 </div>
                 <div class="footer-section">
+                    <h4>Jewelry</h4>
+                    <ul>
+                        <li><a href="#">Rings</a></li>
+                        <li><a href="#">Necklaces</a></li>
+                        <li><a href="#">Bracelets</a></li>
+                        <li><a href="#">Earrings</a></li>
+                        <li><a href="#">Custom Orders</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Beauty</h4>
+                    <ul>
+                        <li><a href="#">Lipgloss</a></li>
+                        <li><a href="#">Lipstick</a></li>
+                        <li><a href="#">Eyeshadow</a></li>
+                        <li><a href="#">Foundation</a></li>
+                        <li><a href="#">Skincare</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
                     <h4>Customer Service</h4>
                     <ul>
                         <li><a href="#">Shipping & Returns</a></li>
                         <li><a href="#">Privacy Policy</a></li>
                         <li><a href="#">Terms & Conditions</a></li>
                         <li><a href="#">FAQ</a></li>
+                        <li><a href="tel:+233594947493"><i class="fas fa-phone"></i> +233 594 947 493</a></li>
                     </ul>
-                </div>
-                <div class="footer-section">
-                    <h4>Connect With Us</h4>
-                    <div class="social-icons">
-                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#"><i class="fab fa-instagram"></i></a>
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-                        <a href="#"><i class="fab fa-pinterest-p"></i></a>
-                    </div>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2024 H&T Luxe Scents. All rights reserved.</p>
+                <p>&copy; 2024 OYE'S jewels. All rights reserved. <span class="footer-tagline-small">Ahwenepa Nkasa</span></p>
                 <a href="{{ url_for('admin_dashboard') }}" class="admin-link">Admin Login</a>
             </div>
         </div>

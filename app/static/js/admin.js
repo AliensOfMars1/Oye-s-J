@@ -5,6 +5,7 @@ class AdminManager {
         this.categories = [];
         this.messages = [];
         this.reviews = [];
+        this.orders = [];
         this.stats = {};
         this.currentSection = 'dashboard';
         this.init();
@@ -56,12 +57,44 @@ class AdminManager {
         }
     }
 
+    // FIXED: Proper logout function
     async logout() {
         try {
-            await fetch('/api/admin/logout');
-            location.reload();
+            const response = await fetch('/api/admin/logout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (response.ok) {
+                // Clear any admin session data from localStorage if stored
+                localStorage.removeItem('adminToken');
+                localStorage.removeItem('adminData');
+                
+                // Show success message
+                this.showAlert('Logged out successfully!', 'success');
+                
+                // Reload the page to show login screen
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
+            } else {
+                // Even if the server response fails, try to reload to reset state
+                this.showAlert('Logout completed', 'info');
+                setTimeout(() => {
+                    location.reload();
+                }, 500);
+            }
         } catch (error) {
             console.error('Logout error:', error);
+            // Force logout on client side even if server fails
+            localStorage.removeItem('adminToken');
+            localStorage.removeItem('adminData');
+            this.showAlert('Logged out', 'info');
+            setTimeout(() => {
+                location.reload();
+            }, 500);
         }
     }
 
@@ -76,10 +109,14 @@ class AdminManager {
             });
         });
 
-        // Logout button
+        // Logout button - FIXED: Use proper click handler
         const logoutBtn = document.getElementById('logout-btn');
         if (logoutBtn) {
-            logoutBtn.addEventListener('click', () => {
+            // Remove any existing event listeners
+            logoutBtn.replaceWith(logoutBtn.cloneNode(true));
+            const newLogoutBtn = document.getElementById('logout-btn');
+            newLogoutBtn.addEventListener('click', (e) => {
+                e.preventDefault();
                 this.logout();
             });
         }
@@ -144,7 +181,8 @@ class AdminManager {
             this.loadProducts(),
             this.loadCategories(),
             this.loadMessages(),
-            this.loadReviews()
+            this.loadReviews(),
+            this.loadOrders()
         ]);
     }
 
@@ -179,6 +217,8 @@ class AdminManager {
             if (response.ok) {
                 this.categories = await response.json();
                 this.renderCategories();
+                // Update category dropdown in product form
+                this.populateCategoryDropdown();
             }
         } catch (error) {
             console.error('Error loading categories:', error);
@@ -188,20 +228,42 @@ class AdminManager {
 
     async loadOrders() {
         try {
-            const response = await fetch('/api/admin/orders');
+            // Try to fetch orders from the API
+            const response = await fetch('/api/orders', {
+                headers: {
+                    'Authorization': localStorage.getItem('adminToken') || ''
+                }
+            });
             if (response.ok) {
                 this.orders = await response.json();
+                this.renderOrders();
+            } else {
+                // If no orders endpoint, use sample data
+                this.orders = [];
                 this.renderOrders();
             }
         } catch (error) {
             console.error('Error loading orders:', error);
-            this.showAlert('Error loading orders', 'error');
+            this.orders = [];
+            this.renderOrders();
         }
     }
 
     renderOrders() {
         const tbody = document.getElementById('orders-table');
         if (!tbody) return;
+
+        if (this.orders.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 40px; color: #999;">
+                        <i class="fas fa-shopping-bag" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
+                        No orders found
+                    </td>
+                </tr>
+            `;
+            return;
+        }
 
         tbody.innerHTML = this.orders.map(order => this.getOrderRowHTML(order)).join('');
     }
@@ -210,18 +272,15 @@ class AdminManager {
         return `
             <tr>
                 <td>${order.id}</td>
-                <td>${order.order_number}</td>
-                <td>${order.user_name || 'User ' + order.user_id}</td>
-                <td>${order.items.length} items</td>
-                <td>GH₵${order.total_amount}</td>
-                <td class="status-${order.status}">${order.status}</td>
+                <td>${order.order_number || 'ORD-' + order.id}</td>
+                <td>${order.customer_name || 'Customer ' + order.user_id}</td>
+                <td>${order.item_count || 0} items</td>
+                <td>GH₵${order.total_amount || 0}</td>
+                <td class="status-${order.status || 'pending'}">${order.status || 'pending'}</td>
                 <td>${new Date(order.created_at).toLocaleDateString()}</td>
                 <td class="actions">
                     <button class="edit-btn" onclick="adminManager.viewOrder(${order.id})">
                         <i class="fas fa-eye"></i>
-                    </button>
-                    <button class="edit-btn" onclick="adminManager.updateOrderStatus(${order.id})">
-                        <i class="fas fa-edit"></i>
                     </button>
                 </td>
             </tr>
@@ -231,11 +290,14 @@ class AdminManager {
     async viewOrder(orderId) {
         const order = this.orders.find(o => o.id === orderId);
         if (order) {
-            const itemsHTML = order.items.map(item => `
-                <div>${item.name} - GH₵${item.price} x ${item.quantity}</div>
-            `).join('');
+            // Show order details in a modal or alert
+            const itemsHTML = order.items ? order.items.map(item => `
+                <div style="padding: 5px 0; border-bottom: 1px solid #eee;">
+                    ${item.name || 'Product'} - GH₵${item.unit_price || 0} x ${item.quantity || 1}
+                </div>
+            `).join('') : 'No items found';
             
-            alert(`Order #${order.order_number}\n\nItems:\n${itemsHTML}\n\nTotal: GH₵${order.total_amount}\nStatus: ${order.status}`);
+            alert(`Order #${order.order_number || 'ORD-' + order.id}\n\nItems:\n${itemsHTML}\n\nTotal: GH₵${order.total_amount || 0}\nStatus: ${order.status || 'pending'}`);
         }
     }
 
@@ -291,8 +353,6 @@ class AdminManager {
     }
 
     async loadWishlists() {
-        // This would typically fetch wishlist data from an admin endpoint
-        // For now, we'll show a placeholder
         this.showAlert('Wishlist data loading feature coming soon!', 'info');
     }
 
@@ -310,13 +370,25 @@ class AdminManager {
             document.getElementById('total-reviews').textContent = stats.total_reviews;
         }
         if (stats.total_users !== undefined) {
-            document.getElementById('active-users').textContent = stats.total_users;
+            document.getElementById('total-users').textContent = stats.total_users;
         }
     }
 
     renderProducts() {
         const tbody = document.getElementById('products-table');
         if (!tbody) return;
+
+        if (this.products.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 40px; color: #999;">
+                        <i class="fas fa-box" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
+                        No products found
+                    </td>
+                </tr>
+            `;
+            return;
+        }
 
         tbody.innerHTML = this.products.map(product => this.getProductRowHTML(product)).join('');
     }
@@ -329,12 +401,15 @@ class AdminManager {
                     <img src="${product.image_url || '/static/assets/img/placeholder.jpg'}" 
                          alt="${product.name}" 
                          class="product-thumbnail"
-                         onerror="this.src='/static/assets/img/placeholder.jpg'">
+                         onerror="this.src='/static/assets/img/placeholder.jpg'"
+                         style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;">
                 </td>
                 <td>${product.name}</td>
-                <td>${product.brand}</td>
+                <td>${product.brand || 'N/A'}</td>
+                <td>${product.product_type || product.scent_type || 'N/A'}</td>
                 <td>GH₵${product.price}</td>
                 <td>${product.category_name || 'Uncategorized'}</td>
+                <td>${product.stock_quantity || 0}</td>
                 <td class="actions">
                     <button class="edit-btn" onclick="adminManager.editProduct(${product.id})">
                         <i class="fas fa-edit"></i>
@@ -350,6 +425,18 @@ class AdminManager {
     renderCategories() {
         const tbody = document.getElementById('categories-table');
         if (!tbody) return;
+
+        if (this.categories.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 40px; color: #999;">
+                        <i class="fas fa-tags" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
+                        No categories found
+                    </td>
+                </tr>
+            `;
+            return;
+        }
 
         tbody.innerHTML = this.categories.map(category => this.getCategoryRowHTML(category)).join('');
     }
@@ -376,6 +463,18 @@ class AdminManager {
         const tbody = document.getElementById('messages-table');
         if (!tbody) return;
 
+        if (this.messages.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 40px; color: #999;">
+                        <i class="fas fa-envelope" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
+                        No messages found
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
         tbody.innerHTML = this.messages.map(message => this.getMessageRowHTML(message)).join('');
     }
 
@@ -385,7 +484,7 @@ class AdminManager {
                 <td>${message.id}</td>
                 <td>${message.name}</td>
                 <td>${message.email}</td>
-                <td>${message.message.substring(0, 50)}${message.message.length > 50 ? '...' : ''}</td>
+                <td>${message.message ? message.message.substring(0, 50) + (message.message.length > 50 ? '...' : '') : ''}</td>
                 <td>${new Date(message.created_at).toLocaleDateString()}</td>
                 <td class="actions">
                     <button class="edit-btn" onclick="adminManager.viewMessage(${message.id})">
@@ -403,6 +502,18 @@ class AdminManager {
         const tbody = document.getElementById('reviews-table');
         if (!tbody) return;
 
+        if (this.reviews.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 40px; color: #999;">
+                        <i class="fas fa-star" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
+                        No reviews found
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
         tbody.innerHTML = this.reviews.map(review => this.getReviewRowHTML(review)).join('');
     }
 
@@ -415,8 +526,9 @@ class AdminManager {
                 <td>${review.product_name || 'Product ' + review.product_id}</td>
                 <td>${review.user_name || 'User ' + review.user_id}</td>
                 <td>${stars}</td>
-                <td>${review.comment.substring(0, 30)}${review.comment.length > 30 ? '...' : ''}</td>
+                <td>${review.comment ? review.comment.substring(0, 30) + (review.comment.length > 30 ? '...' : '') : ''}</td>
                 <td>${new Date(review.created_at).toLocaleDateString()}</td>
+                <td>${review.is_approved ? '✅ Approved' : '⏳ Pending'}</td>
                 <td class="actions">
                     <button class="edit-btn ${review.is_approved ? 'active' : ''}" 
                             onclick="adminManager.toggleReviewApproval(${review.id})">
@@ -526,7 +638,7 @@ class AdminManager {
         try {
             const response = await fetch('/api/admin/products', {
                 method: 'POST',
-                body: formData  // Send as FormData for file upload
+                body: formData
             });
 
             if (response.ok) {
@@ -537,7 +649,7 @@ class AdminManager {
                 await this.loadDashboardStats();
             } else {
                 const data = await response.json();
-                this.showAlert(data.error, 'error');
+                this.showAlert(data.error || 'Error adding product', 'error');
             }
         } catch (error) {
             console.error('Add product error:', error);
@@ -572,7 +684,7 @@ class AdminManager {
                 await this.loadDashboardStats();
             } else {
                 const data = await response.json();
-                this.showAlert(data.error, 'error');
+                this.showAlert(data.error || 'Error adding category', 'error');
             }
         } catch (error) {
             console.error('Add category error:', error);
@@ -580,7 +692,7 @@ class AdminManager {
         }
     }
 
-    // Edit Methods (Placeholder - would need additional endpoints)
+    // Edit Methods
     editProduct(productId) {
         this.showAlert('Edit product feature coming soon!', 'info');
     }
@@ -589,28 +701,82 @@ class AdminManager {
         this.showAlert('Edit category feature coming soon!', 'info');
     }
 
-    // Delete Methods (Placeholder - would need additional endpoints)
-    deleteProduct(productId) {
+    // Delete Methods
+    async deleteProduct(productId) {
         if (confirm('Are you sure you want to delete this product?')) {
-            this.showAlert('Delete product feature coming soon!', 'info');
+            try {
+                const response = await fetch(`/api/admin/products/${productId}`, {
+                    method: 'DELETE'
+                });
+                if (response.ok) {
+                    this.showAlert('Product deleted successfully!', 'success');
+                    await this.loadProducts();
+                    await this.loadDashboardStats();
+                } else {
+                    this.showAlert('Failed to delete product', 'error');
+                }
+            } catch (error) {
+                console.error('Delete product error:', error);
+                this.showAlert('Error deleting product', 'error');
+            }
         }
     }
 
-    deleteCategory(categoryId) {
+    async deleteCategory(categoryId) {
         if (confirm('Are you sure you want to delete this category?')) {
-            this.showAlert('Delete category feature coming soon!', 'info');
+            try {
+                const response = await fetch(`/api/admin/categories/${categoryId}`, {
+                    method: 'DELETE'
+                });
+                if (response.ok) {
+                    this.showAlert('Category deleted successfully!', 'success');
+                    await this.loadCategories();
+                    await this.loadDashboardStats();
+                } else {
+                    this.showAlert('Failed to delete category', 'error');
+                }
+            } catch (error) {
+                console.error('Delete category error:', error);
+                this.showAlert('Error deleting category', 'error');
+            }
         }
     }
 
-    deleteMessage(messageId) {
+    async deleteMessage(messageId) {
         if (confirm('Are you sure you want to delete this message?')) {
-            this.showAlert('Delete message feature coming soon!', 'info');
+            try {
+                const response = await fetch(`/api/admin/messages/${messageId}`, {
+                    method: 'DELETE'
+                });
+                if (response.ok) {
+                    this.showAlert('Message deleted successfully!', 'success');
+                    await this.loadMessages();
+                } else {
+                    this.showAlert('Failed to delete message', 'error');
+                }
+            } catch (error) {
+                console.error('Delete message error:', error);
+                this.showAlert('Error deleting message', 'error');
+            }
         }
     }
 
-    deleteReview(reviewId) {
+    async deleteReview(reviewId) {
         if (confirm('Are you sure you want to delete this review?')) {
-            this.showAlert('Delete review feature coming soon!', 'info');
+            try {
+                const response = await fetch(`/api/admin/reviews/${reviewId}`, {
+                    method: 'DELETE'
+                });
+                if (response.ok) {
+                    this.showAlert('Review deleted successfully!', 'success');
+                    await this.loadReviews();
+                } else {
+                    this.showAlert('Failed to delete review', 'error');
+                }
+            } catch (error) {
+                console.error('Delete review error:', error);
+                this.showAlert('Error deleting review', 'error');
+            }
         }
     }
 

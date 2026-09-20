@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard | H&T Luxe Scents</title>
+    <title>Admin Dashboard | OYE'S jewels | Ahwenepa Nkasa</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
@@ -14,7 +14,11 @@
     <div id="admin-login" class="admin-login">
         <div class="login-container">
             <div class="login-form">
-                <h2>Admin Login</h2>
+                <div class="login-header">
+                    <h1>OYE'S <span class="logo-highlight">jewels</span></h1>
+                    <p class="login-tagline">Ahwenepa Nkasa</p>
+                    <h2>Admin Dashboard</h2>
+                </div>
                 <form id="login-form">
                     <div class="form-group">
                         <input type="text" id="username" placeholder="Username" required>
@@ -25,9 +29,15 @@
                             <i class="fas fa-eye"></i>
                         </button>
                     </div>
-                    <button type="submit" class="login-btn">Login</button>
+                    <button type="submit" class="login-btn">
+                        <i class="fas fa-lock"></i>
+                        Login
+                    </button>
                 </form>
                 <p class="login-note">Default credentials: admin / admin123</p>
+                <div class="login-footer">
+                    <a href="{{ url_for('index') }}"><i class="fas fa-arrow-left"></i> Back to Shop</a>
+                </div>
             </div>
         </div>
     </div>
@@ -38,10 +48,15 @@
         <header class="admin-header">
             <div class="admin-nav">
                 <div class="admin-logo">
-                    <h1>H&T Luxe Scents Admin</h1>
+                    <h1>OYE'S <span class="logo-highlight">jewels</span></h1>
+                    <span class="admin-tagline">Ahwenepa Nkasa</span>
                 </div>
                 <div class="admin-actions">
-                    <button id="logout-btn" class="logout-btn">Logout</button>
+                    <span class="admin-user"><i class="fas fa-user-shield"></i> Admin</span>
+                    <button id="logout-btn" class="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
                 </div>
             </div>
         </header>
@@ -85,18 +100,22 @@
                     <h2>Dashboard Overview</h2>
                     <div class="stats-grid">
                         <div class="stat-card">
+                            <i class="fas fa-gem stat-icon"></i>
                             <h3>Total Products</h3>
                             <p class="stat-number" id="total-products">0</p>
                         </div>
                         <div class="stat-card">
+                            <i class="fas fa-envelope stat-icon"></i>
                             <h3>Total Messages</h3>
                             <p class="stat-number" id="total-messages">0</p>
                         </div>
                         <div class="stat-card">
+                            <i class="fas fa-star stat-icon"></i>
                             <h3>Total Reviews</h3>
                             <p class="stat-number" id="total-reviews">0</p>
                         </div>
                         <div class="stat-card">
+                            <i class="fas fa-users stat-icon"></i>
                             <h3>Total Users</h3>
                             <p class="stat-number" id="total-users">0</p>
                         </div>
@@ -116,20 +135,21 @@
                     <!-- Add Product Form -->
                     <div id="add-product-form" class="form-modal" style="display: none;">
                         <form id="product-form" enctype="multipart/form-data">
+                            <h3 class="form-title"><i class="fas fa-gem"></i> Add New Product</h3>
                             <div class="form-row">
                                 <div class="form-group">
                                     <label for="product-name">Product Name *</label>
-                                    <input type="text" id="product-name" name="name" required>
+                                    <input type="text" id="product-name" name="name" required placeholder="e.g., Diamond Ring">
                                 </div>
                                 <div class="form-group">
                                     <label for="product-brand">Brand *</label>
-                                    <input type="text" id="product-brand" name="brand" required>
+                                    <input type="text" id="product-brand" name="brand" required placeholder="e.g., OYE'S">
                                 </div>
                             </div>
                             <div class="form-row">
                                 <div class="form-group">
                                     <label for="product-price">Price (GH₵) *</label>
-                                    <input type="number" id="product-price" name="price" step="0.01" min="0" required>
+                                    <input type="number" id="product-price" name="price" step="0.01" min="0" required placeholder="0.00">
                                 </div>
                                 <div class="form-group">
                                     <label for="product-category">Category *</label>
@@ -142,50 +162,57 @@
                                 <div class="form-group">
                                     <label for="product-image-upload">Product Image</label>
                                     <input type="file" id="product-image-upload" name="image" accept="image/*">
-                                    <small>Upload an image or use URL below</small>
+                                    <small><i class="fas fa-info-circle"></i> Upload an image or use URL below</small>
                                 </div>
                                 <div class="form-group">
                                     <label for="product-image-url">Image URL</label>
                                     <input type="url" id="product-image-url" name="image_url" placeholder="https://example.com/image.jpg">
                                 </div>
                             </div>
-                            <!-- Rest of the form remains the same -->
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label for="product-scent">Scent Type</label>
-                                    <select id="product-scent" name="scent_type">
-                                        <option value="">Select Scent Type</option>
-                                        <option value="Woody">Woody</option>
-                                        <option value="Floral">Floral</option>
-                                        <option value="Citrus">Citrus</option>
-                                        <option value="Oriental">Oriental</option>
-                                        <option value="Fresh">Fresh</option>
-                                        <option value="Spicy">Spicy</option>
+                                    <label for="product-type">Product Type *</label>
+                                    <select id="product-type" name="product_type" required>
+                                        <option value="">Select Product Type</option>
+                                        <option value="Rings">Rings</option>
+                                        <option value="Necklaces">Necklaces</option>
+                                        <option value="Bracelets">Bracelets</option>
+                                        <option value="Earrings">Earrings</option>
+                                        <option value="Lipgloss">Lipgloss</option>
+                                        <option value="Lipstick">Lipstick</option>
+                                        <option value="Eyeshadow">Eyeshadow</option>
+                                        <option value="Foundation">Foundation</option>
+                                        <option value="Face Cream">Face Cream</option>
+                                        <option value="Body Lotion">Body Lotion</option>
+                                        <option value="Perfume Oil">Perfume Oil</option>
+                                        <option value="Jewelry Set">Jewelry Set</option>
                                     </select>
                                 </div>
                                 <div class="form-group">
                                     <label for="product-gender">Gender</label>
                                     <select id="product-gender" name="gender">
                                         <option value="unisex">Unisex</option>
-                                        <option value="men">Men</option>
-                                        <option value="women">Women</option>
+                                        <option value="men">For Him</option>
+                                        <option value="women">For Her</option>
                                     </select>
                                 </div>
                             </div>
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label for="product-mood">Mood</label>
-                                    <input type="text" id="product-mood" name="mood" placeholder="e.g., Romantic, Energetic">
+                                    <label for="product-material">Material</label>
+                                    <select id="product-material" name="material">
+                                        <option value="">Select Material</option>
+                                        <option value="Gold">Gold</option>
+                                        <option value="Silver">Silver</option>
+                                        <option value="Platinum">Platinum</option>
+                                        <option value="Rose Gold">Rose Gold</option>
+                                        <option value="Sterling Silver">Sterling Silver</option>
+                                        <option value="Gold Plated">Gold Plated</option>
+                                    </select>
                                 </div>
                                 <div class="form-group">
-                                    <label for="product-season">Season</label>
-                                    <select id="product-season" name="season">
-                                        <option value="">Any Season</option>
-                                        <option value="Spring">Spring</option>
-                                        <option value="Summer">Summer</option>
-                                        <option value="Autumn">Autumn</option>
-                                        <option value="Winter">Winter</option>
-                                    </select>
+                                    <label for="product-colors">Colors</label>
+                                    <input type="text" id="product-colors" name="colors" placeholder="e.g., Gold, Silver, Rose Gold">
                                 </div>
                             </div>
                             <div class="form-row">
@@ -196,11 +223,17 @@
                             </div>
                             <div class="form-group">
                                 <label for="product-description">Description *</label>
-                                <textarea id="product-description" name="description" rows="4" required></textarea>
+                                <textarea id="product-description" name="description" rows="4" required placeholder="Describe your product..."></textarea>
                             </div>
                             <div class="form-actions">
-                                <button type="submit" class="save-btn">Save Product</button>
-                                <button type="button" class="cancel-btn" id="cancel-product">Cancel</button>
+                                <button type="submit" class="save-btn">
+                                    <i class="fas fa-save"></i>
+                                    Save Product
+                                </button>
+                                <button type="button" class="cancel-btn" id="cancel-product">
+                                    <i class="fas fa-times"></i>
+                                    Cancel
+                                </button>
                             </div>
                         </form>
                     </div>
@@ -214,6 +247,7 @@
                                     <th>Image</th>
                                     <th>Name</th>
                                     <th>Brand</th>
+                                    <th>Type</th>
                                     <th>Price</th>
                                     <th>Category</th>
                                     <th>Stock</th>
@@ -240,21 +274,28 @@
                     <!-- Add Category Form -->
                     <div id="add-category-form" class="form-modal" style="display: none;">
                         <form id="category-form">
+                            <h3 class="form-title"><i class="fas fa-tags"></i> Add New Category</h3>
                             <div class="form-group">
-                                <label for="category-name">Category Name</label>
-                                <input type="text" id="category-name" name="name" required>
+                                <label for="category-name">Category Name *</label>
+                                <input type="text" id="category-name" name="name" required placeholder="e.g., Jewelry, Beauty">
                             </div>
                             <div class="form-group">
-                                <label for="category-description">Description</label>
-                                <textarea id="category-description" name="description" rows="3" required></textarea>
+                                <label for="category-description">Description *</label>
+                                <textarea id="category-description" name="description" rows="3" required placeholder="Describe this category..."></textarea>
                             </div>
                             <div class="form-group">
                                 <label for="category-image">Image URL</label>
-                                <input type="url" id="category-image" name="image_url" placeholder="https://example.com/image.jpg">
+                                <input type="url" id="category-image" name="image_url" placeholder="https://example.com/category-image.jpg">
                             </div>
                             <div class="form-actions">
-                                <button type="submit" class="save-btn">Save Category</button>
-                                <button type="button" class="cancel-btn" id="cancel-category">Cancel</button>
+                                <button type="submit" class="save-btn">
+                                    <i class="fas fa-save"></i>
+                                    Save Category
+                                </button>
+                                <button type="button" class="cancel-btn" id="cancel-category">
+                                    <i class="fas fa-times"></i>
+                                    Cancel
+                                </button>
                             </div>
                         </form>
                     </div>
